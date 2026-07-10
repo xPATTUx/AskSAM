@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: samco-backend
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+
+  dashboard:
+    build: ./backend
+    container_name: samco-dashboard
+    env_file:
+      - .env
+    depends_on:
+      - backend
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./backend:/app
+    command: streamlit run streamlit_dashboard.py --server.port 8501 --server.address 0.0.0.0
+
+networks:
+  default:
+    driver: bridge 
